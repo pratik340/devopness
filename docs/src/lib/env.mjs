@@ -58,6 +58,9 @@ export function validateEnv() {
   const parsed = envSchema.safeParse(process.env);
 
   if (!parsed.success) {
-    throw new Error(`❌ Invalid environment variables: ${parsed.error.flatten().fieldErrors}`);
+    const fieldErrors = Object.entries(parsed.error.flatten().fieldErrors)
+      .map(([field, messages]) => `  ${field}: ${messages.join("; ")}`)
+      .join("\n");
+    throw new Error(`❌ Invalid environment variables:\n${fieldErrors}`);
   }
 }
